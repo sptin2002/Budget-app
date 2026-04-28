@@ -148,31 +148,32 @@ function updateUI() {
 }
 
 function showEntry(list, type, title, amount, id) {
-  // 1. 创建外层的 <li> 元素
+  // 1. Create the outer <li> element
   const li = document.createElement("li");
   li.id = id;
   li.className = type;
 
-  // 2. 创建包裹标题和金额的 <div>
+  // 2. Create the <div> to wrap the title and amount
   const entryDiv = document.createElement("div");
   entryDiv.className = "entry";
-  // 核心防御点：使用 textContent，浏览器会把 title 当成纯文本渲染，绝不会执行里面的脚本
+  
+  // Core defense: Using textContent ensures the browser renders the title as plain text, preventing script execution
   entryDiv.textContent = `${title} : $${amount}`; 
 
-  // 3. 创建 edit 按钮的 <div>
+  // 3. Create the <div> for the edit button
   const editDiv = document.createElement("div");
   editDiv.id = "edit";
 
-  // 4. 创建 delete 按钮的 <div>
+  // 4. Create the <div> for the delete button
   const deleteDiv = document.createElement("div");
   deleteDiv.id = "delete";
 
-  // 5. 将所有内部 <div> 组装到 <li> 中
+  // 5. Assemble all inner <div> elements into the <li>
   li.appendChild(entryDiv);
   li.appendChild(editDiv);
   li.appendChild(deleteDiv);
 
-  // 6. 将整个 <li> 插入到列表的最前面 (完美替代原有的 afterbegin 逻辑)
+  // 6. Insert the entire <li> at the beginning of the list (perfectly replaces the original afterbegin logic)
   list.insertBefore(li, list.firstChild);
 }
 
