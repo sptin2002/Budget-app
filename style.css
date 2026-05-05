@@ -54,6 +54,27 @@ input[type="number"] {
   margin-left: 20px;
 }
 
+.budget-container .lang-select {
+  position: absolute;
+  top: 12px;
+  right: 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.budget-container .lang-select label {
+  color: #fff;
+  font-size: 0.9em;
+}
+
+.budget-container .lang-select select {
+  padding: 4px 8px;
+  border-radius: 6px;
+  border: none;
+  font-family: "Gilroy";
+}
+
 .budget-container .app-title a {
   color: #fff;
 }
