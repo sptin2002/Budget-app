@@ -14,6 +14,12 @@
       placeholderAmount: '$0',
       entryTemplate: '{title} : {currency}{amount}',
       langLabel: 'Language',
+      addExpense: 'Add expense',
+      addIncome: 'Add income',
+      labelExpenseTitle: 'Expense title',
+      labelExpenseAmount: 'Expense amount',
+      labelIncomeTitle: 'Income title',
+      labelIncomeAmount: 'Income amount',
     },
     zh: {
       appTitle: '记账应用',
@@ -28,6 +34,12 @@
       placeholderAmount: '¥0',
       entryTemplate: '{title} : {currency}{amount}',
       langLabel: '语言',
+      addExpense: '添加支出',
+      addIncome: '添加收入',
+      labelExpenseTitle: '支出标题',
+      labelExpenseAmount: '支出金额',
+      labelIncomeTitle: '收入标题',
+      labelIncomeAmount: '收入金额',
     },
   };
 
@@ -53,6 +65,10 @@
     document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
       const key = el.getAttribute('data-i18n-placeholder');
       el.setAttribute('placeholder', t(key));
+    });
+    document.querySelectorAll('[data-i18n-aria-label]').forEach((el) => {
+      const key = el.getAttribute('data-i18n-aria-label');
+      el.setAttribute('aria-label', t(key));
     });
     // update currency smalls
     document.querySelectorAll('[data-i18n-currency]').forEach((el) => {
