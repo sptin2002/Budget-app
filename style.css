@@ -4,6 +4,7 @@
   font-weight: bold;
   font-style: normal;
 }
+
 @font-face {
   font-family: "Gilroy Bold";
   src: url("font/Gilroy-Bold.woff") format("woff");
@@ -57,6 +58,7 @@ input[type="number"] {
 .budget-container .app-title a {
   color: #fff;
 }
+
 .budget-container .app-title a b {
   font-family: "Gilroy Bold";
 }
@@ -103,6 +105,7 @@ input[type="number"] {
   color: #fff;
   opacity: 0.5;
 }
+
 .budget-header .account .income .income-total {
   color: #fff;
   font-family: "Gilroy Bold";
@@ -112,6 +115,7 @@ input[type="number"] {
   color: #fff;
   opacity: 0.5;
 }
+
 .budget-header .account .outcome .outcome-total {
   color: #f0624d;
   font-family: "Gilroy Bold";
@@ -180,6 +184,7 @@ input[type="number"] {
   height: auto;
   position: relative;
 }
+
 .budget-dashboard #all ul {
   width: 360px;
   height: 270px;
@@ -227,6 +232,7 @@ input[type="number"] {
 
 .budget-dashboard #all ul.list li.income {
 }
+
 .budget-dashboard #all ul.list li.expense {
   color: #f0624d;
 }
@@ -434,4 +440,192 @@ input[type="number"] {
   background-image: url("icon/trash.png");
   background-size: 20px 20px;
   background-repeat: no-repeat;
+}
+
+/* LANGUAGE SWITCHER */
+.language-switcher {
+  position: absolute;
+  top: 18px;
+  right: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 5px;
+  z-index: 10;
+}
+
+.language-switcher .language-label {
+  color: #ffffff;
+  font-size: 11px;
+  font-family: "Gilroy Bold";
+  opacity: 0.9;
+  text-align: right;
+}
+
+.language-switcher select {
+  min-width: 100px;
+  padding: 5px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  border-radius: 16px;
+  background-color: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+  font-size: 12px;
+  font-family: "Gilroy Bold";
+  cursor: pointer;
+  outline: none;
+}
+
+.language-switcher select:hover {
+  background-color: rgba(255, 255, 255, 0.2);
+}
+
+.language-switcher select option {
+  color: #1a0034;
+  background-color: #ffffff;
+}
+
+/* COOKIE BANNER */
+.cookie-banner {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: linear-gradient(135deg, #1a0034 0%, #2a0355 100%);
+  padding: 20px;
+  z-index: 1000;
+  box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.3);
+  transform: translateY(100%);
+  transition: transform 0.4s ease-in-out;
+}
+
+.cookie-banner.show {
+  transform: translateY(0);
+}
+
+.cookie-banner.hide {
+  transform: translateY(100%);
+}
+
+.cookie-content {
+  max-width: 800px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.cookie-text {
+  color: #ffffff;
+  font-size: 14px;
+  line-height: 1.6;
+  margin: 0;
+  opacity: 0.95;
+}
+
+.cookie-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+.privacy-link {
+  color: #a78bfa;
+  font-size: 13px;
+  font-family: "Gilroy Bold";
+  text-decoration: none;
+  transition: color 0.3s ease;
+}
+
+.privacy-link:hover {
+  color: #c4b5fd;
+  text-decoration: underline;
+}
+
+.cookie-btn {
+  padding: 10px 20px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-family: "Gilroy Bold";
+  cursor: pointer;
+  transition: all 0.3s ease;
+  border: none;
+  outline: none;
+}
+
+.cookie-btn-primary {
+  background: linear-gradient(135deg, #7c3aed 0%, #a855f7 100%);
+  color: #ffffff;
+}
+
+.cookie-btn-primary:hover {
+  background: linear-gradient(135deg, #6d28d9 0%, #9333ea 100%);
+  transform: scale(1.05);
+}
+
+.cookie-btn-secondary {
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+.cookie-btn-secondary:hover {
+  background: rgba(255, 255, 255, 0.2);
+  transform: scale(1.05);
+}
+
+@media (max-width: 480px) {
+  .cookie-content {
+    align-items: stretch;
+  }
+
+  .cookie-actions {
+    justify-content: center;
+  }
+
+  .cookie-text {
+    text-align: center;
+  }
+}
+
+/* Accessibility semantic improvements  */
+
+.sr-only {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+.add-expense,
+.add-income {
+  background: none;
+  border: none;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.add-expense:focus-visible,
+.add-income:focus-visible,
+#lang-select:focus-visible,
+#expense-title-input:focus-visible,
+#expense-amount-input:focus-visible,
+#income-title-input:focus-visible,
+#income-amount-input:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
+}
+
+.budget-dashboard .dash-title {
+  margin: 0;
+  margin-left: 20px;
+  margin-top: 30px;
 }
