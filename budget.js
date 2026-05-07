@@ -14,6 +14,9 @@ const expenseBtn = document.querySelector(".first-tab");
 const incomeBtn = document.querySelector(".second-tab");
 const allBtn = document.querySelector(".third-tab");
 
+//LANGUAGE SELECT
+const langSelect = document.getElementById("lang-select");
+
 //INPUT BTS
 const addExpense = document.querySelector(".add-expense");
 const expenseTitle = document.getElementById("expense-title-input");
@@ -23,17 +26,73 @@ const addIncome = document.querySelector(".add-income");
 const incomeTitle = document.getElementById("income-title-input");
 const incomeAmount = document.getElementById("income-amount-input");
 
+// I18N TRANSLATIONS
+const translations = {
+  en: {
+    languageLabel: "Language",
+    balance: "Balance",
+    income: "Income",
+    outcome: "Outcome",
+    dashboard: "Dashboard",
+    expenses: "Expenses",
+    all: "All",
+    titlePlaceholder: "title",
+    titleRequired: "Please enter a title.",
+    amountPositiveRequired: "Please enter a positive amount.",
+    cookieMessage: "We use cookies to improve your experience. By continuing, you agree to our use of cookies.",
+    privacyPolicy: "Privacy Policy",
+    accept: "Accept",
+    decline: "Decline",
+  },
+  zh: {
+    languageLabel: "语言选择",
+    balance: "余额",
+    income: "收入",
+    outcome: "支出",
+    dashboard: "总览",
+    expenses: "支出",
+    all: "全部",
+    titlePlaceholder: "标题",
+    titleRequired: "请输入标题。",
+    amountPositiveRequired: "请输入大于 0 的金额。",
+    cookieMessage: "我们使用 cookies 来改善您的体验。继续使用即表示您同意我们使用 cookies。",
+    privacyPolicy: "隐私政策",
+    accept: "接受",
+    decline: "拒绝",
+  },
+  ja: {
+    languageLabel: "言語選択",
+    balance: "残高",
+    income: "収入",
+    outcome: "支出",
+    dashboard: "概要",
+    expenses: "支出",
+    all: "すべて",
+    titlePlaceholder: "タイトル",
+    titleRequired: "タイトルを入力してください。",
+    amountPositiveRequired: "0より大きい金額を入力してください。",
+    cookieMessage: "私たちはCookiesを使用してあなたの体験を向上させます。続行することで、Cookiesの使用に同意したものとみなされます。",
+    privacyPolicy: "プライバシー Policy",
+    accept: "同意する",
+    decline: "拒否する",
+  },
+};
+
 //VARIABLES
 let ENTRY_LIST;
 let balance = 0,
   income = 0,
   outcome = 0;
+
+let currentLanguage = localStorage.getItem("language") || "en";
+
 const DELETE = "delete",
   EDIT = "edit";
 
 // LOOK IF THERE IS DATA IN LOCAL STORAGE
 ENTRY_LIST = JSON.parse(localStorage.getItem("entry_list")) || [];
 updateUI();
+applyLanguage(currentLanguage);
 
 //EVENT LISTENERS
 expenseBtn.addEventListener("click", function () {
@@ -42,12 +101,14 @@ expenseBtn.addEventListener("click", function () {
   active(expenseBtn);
   inactive([incomeBtn, allBtn]);
 });
+
 incomeBtn.addEventListener("click", function () {
   show(incomeEl);
   hide([expenseEl, allEl]);
   active(incomeBtn);
   inactive([expenseBtn, allBtn]);
 });
+
 allBtn.addEventListener("click", function () {
   show(allEl);
   hide([incomeEl, expenseEl]);
@@ -56,15 +117,19 @@ allBtn.addEventListener("click", function () {
 });
 
 addExpense.addEventListener("click", function () {
-  // CHECK IF ONE OF THE INPUT IS EMPTY => EXIT
-  if (!expenseTitle.value || !expenseAmount.value) return;
+  const validExpense = validateEntryInput(expenseTitle, expenseAmount);
 
-  // ADD INPUTs TO ENTRY_LIST
+  if (!validExpense.isValid) {
+    showValidationMessage(validExpense.messageKey);
+    return;
+  }
+
   let expense = {
     type: "expense",
-    title: expenseTitle.value,
-    amount: +expenseAmount.value,
+    title: validExpense.title,
+    amount: validExpense.amount,
   };
+
   ENTRY_LIST.push(expense);
 
   updateUI();
@@ -72,15 +137,19 @@ addExpense.addEventListener("click", function () {
 });
 
 addIncome.addEventListener("click", function () {
-  // CHECK IF ONE OF THE INPUT IS EMPTY => EXIT
-  if (!incomeTitle.value || !incomeAmount.value) return;
+  const validIncome = validateEntryInput(incomeTitle, incomeAmount);
 
-  // ADD INPUTs TO ENTRY_LIST
+  if (!validIncome.isValid) {
+    showValidationMessage(validIncome.messageKey);
+    return;
+  }
+
   let income = {
     type: "income",
-    title: incomeTitle.value,
-    amount: +incomeAmount.value,
+    title: validIncome.title,
+    amount: validIncome.amount,
   };
+
   ENTRY_LIST.push(income);
 
   updateUI();
@@ -91,7 +160,134 @@ incomeList.addEventListener("click", deleteOrEdit);
 expenseList.addEventListener("click", deleteOrEdit);
 allList.addEventListener("click", deleteOrEdit);
 
-// HELEPER FUNCS
+if (langSelect) {
+  langSelect.addEventListener("change", function () {
+    applyLanguage(langSelect.value);
+  });
+}
+
+// COOKIE BANNER LOGIC
+const COOKIE_CONSENT_KEY = "cookie_consent";
+const cookieBanner = document.getElementById("cookie-banner");
+const cookieAccept = document.getElementById("cookie-accept");
+const cookieDecline = document.getElementById("cookie-decline");
+
+function checkCookieConsent() {
+  const consent = localStorage.getItem(COOKIE_CONSENT_KEY);
+  return consent !== null;
+}
+
+function showCookieBanner(skipTimeout = false) {
+  if (cookieBanner) {
+    if (skipTimeout) {
+      cookieBanner.classList.add("show");
+    } else {
+      setTimeout(() => {
+        cookieBanner.classList.add("show");
+      }, 500);
+    }
+  }
+}
+
+function hideCookieBanner() {
+  if (cookieBanner) {
+    cookieBanner.classList.remove("show");
+    cookieBanner.classList.add("hide");
+  }
+}
+
+function saveCookieConsent(accepted) {
+  localStorage.setItem(COOKIE_CONSENT_KEY, accepted ? "accepted" : "declined");
+}
+
+if (!checkCookieConsent()) {
+  showCookieBanner();
+}
+
+if (cookieAccept) {
+  cookieAccept.addEventListener("click", function () {
+    saveCookieConsent(true);
+    hideCookieBanner();
+  });
+}
+
+if (cookieDecline) {
+  cookieDecline.addEventListener("click", function () {
+    saveCookieConsent(false);
+    hideCookieBanner();
+  });
+}
+
+// I18N FUNCTION
+function applyLanguage(language) {
+  if (!translations[language]) {
+    language = "en";
+  }
+
+  currentLanguage = language;
+  localStorage.setItem("language", language);
+
+  if (language === "zh") {
+    document.documentElement.lang = "zh-CN";
+  } else if (language === "ja") {
+    document.documentElement.lang = "ja";
+  } else {
+    document.documentElement.lang = "en";
+  }
+
+  document.querySelectorAll("[data-i18n]").forEach((element) => {
+    const key = element.getAttribute("data-i18n");
+
+    if (translations[language][key]) {
+      element.textContent = translations[language][key];
+    }
+  });
+
+  document.querySelectorAll("[data-i18n-placeholder]").forEach((element) => {
+    const key = element.getAttribute("data-i18n-placeholder");
+
+    if (translations[language][key]) {
+      element.setAttribute("placeholder", translations[language][key]);
+    }
+  });
+
+  if (langSelect) {
+    langSelect.value = language;
+    langSelect.setAttribute("aria-label", translations[language].languageLabel);
+  }
+}
+
+// HELPER FUNCS
+function validateEntryInput(titleInput, amountInput) {
+  const title = titleInput.value.trim();
+  const amount = Number(amountInput.value);
+
+  if (!title) {
+    return {
+      isValid: false,
+      messageKey: "titleRequired",
+    };
+  }
+
+  if (!Number.isFinite(amount) || amount <= 0) {
+    return {
+      isValid: false,
+      messageKey: "amountPositiveRequired",
+    };
+  }
+
+  return {
+    isValid: true,
+    title: title,
+    amount: amount,
+  };
+}
+
+function showValidationMessage(messageKey) {
+  const messages = translations[currentLanguage] || translations.en;
+  alert(messages[messageKey] || translations.en[messageKey]);
+}
+
 function deleteOrEdit(event) {
   const targetBtn = event.target;
   const entry = targetBtn.parentNode;
@@ -118,6 +314,7 @@ function editEntry(entry) {
     expenseTitle.value = ENTRY.title;
     expenseAmount.value = ENTRY.amount;
   }
+
   deleteEntry(entry);
 }
 
@@ -141,18 +338,33 @@ function updateUI() {
     } else if (entry.type == "income") {
       showEntry(incomeList, entry.type, entry.title, entry.amount, index);
     }
+
     showEntry(allList, entry.type, entry.title, entry.amount, index);
   });
+
   updateChart(income, outcome);
   localStorage.setItem("entry_list", JSON.stringify(ENTRY_LIST));
 }
 
+// HELPER FUNC: Escape special HTML characters to prevent XSS attacks
+function escapeHTML(str) {
+  return String(str)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#039;");
+}
+
 function showEntry(list, type, title, amount, id) {
+  const safeTitle = escapeHTML(title);
+  const safeAmount = escapeHTML(amount);
   const entry = `<li id="${id}" class="${type}">
-                    <div class="entry">${title} : $${amount}</div>
+                    <div class="entry">${safeTitle} : $${safeAmount}</div>
                     <div id="edit"></div>
                     <div id="delete"></div>
                   </li>`;
+
   const position = "afterbegin";
   list.insertAdjacentHTML(position, entry);
 }
@@ -165,17 +377,20 @@ function clearElement(elements) {
 
 function calculateTotal(type, list) {
   let sum = 0;
+
   list.forEach((entry) => {
     if (entry.type == type) {
       sum += entry.amount;
     }
   });
+
   return sum;
 }
 
 function calculateBalance(income, outcome) {
   return income - outcome;
 }
+
 function clearInput(inputs) {
   inputs.forEach((input) => {
     input.value = "";
@@ -195,8 +410,39 @@ function hide(elements) {
 function active(element) {
   element.classList.add("focus");
 }
+
 function inactive(elements) {
   elements.forEach((element) => {
     element.classList.remove("focus");
   });
+}
+
+// ── Exports for testing ──
+if (typeof module !== "undefined") {
+  module.exports = {
+    calculateTotal,
+    calculateBalance,
+    show,
+    hide,
+    active,
+    inactive,
+    clearElement,
+    clearInput,
+    showEntry,
+    deleteEntry,
+    editEntry,
+    validateEntryInput,
+    escapeHTML,
+    checkCookieConsent,
+    showCookieBanner,
+    hideCookieBanner,
+    saveCookieConsent,
+    applyLanguage,
+    get ENTRY_LIST() {
+      return ENTRY_LIST;
+    },
+    set ENTRY_LIST(v) {
+      ENTRY_LIST = v;
+    },
+  };
 }
