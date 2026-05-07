@@ -5,7 +5,7 @@
       appTitle: 'BudgetApp',
       balance: 'Balance',
       income: 'Income',
-      outcome: 'Outcome',
+      outcome: 'Expenses',
       dashboard: 'Dashboard',
       tabExpenses: 'Expenses',
       tabIncome: 'Income',
