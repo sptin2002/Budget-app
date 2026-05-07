@@ -36,6 +36,6 @@ function updateChart(income, outcome) {
 
   let ratio = income / (outcome + income);
 
-  drawCircle("#FFF", -ratio, true);
+  drawCircle("#4ade80", -ratio, true);
   drawCircle("#F0624D", 1 - ratio, false);
 }
