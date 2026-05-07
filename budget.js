@@ -32,6 +32,7 @@ const CasStore =
 //VARIABLES
 let STATE;
 let ENTRY_LIST;
+let EDITING_ENTRY_ID = null;
 let balance = 0,
   income = 0,
   outcome = 0;
@@ -102,14 +103,24 @@ addExpense.addEventListener("click", function () {
   // CHECK IF ONE OF THE INPUT IS EMPTY => EXIT
   if (!expenseTitle.value || !expenseAmount.value) return;
 
-  // ADD INPUTs TO ENTRY_LIST
-  var expense = {
-    id: CasStore.generateId(),
-    type: "expense",
-    title: expenseTitle.value,
-    amount: +expenseAmount.value,
-  };
-  commitAndRender(CasStore.createAddOp(expense));
+  if (EDITING_ENTRY_ID) {
+    commitAndRender(
+      CasStore.createEditOp(EDITING_ENTRY_ID, {
+        title: expenseTitle.value,
+        amount: +expenseAmount.value,
+      })
+    );
+    EDITING_ENTRY_ID = null;
+  } else {
+    // ADD INPUTs TO ENTRY_LIST
+    var expense = {
+      id: CasStore.generateId(),
+      type: "expense",
+      title: expenseTitle.value,
+      amount: +expenseAmount.value,
+    };
+    commitAndRender(CasStore.createAddOp(expense));
+  }
   clearInput([expenseTitle, expenseAmount]);
 });
 
@@ -117,14 +128,24 @@ addIncome.addEventListener("click", function () {
   // CHECK IF ONE OF THE INPUT IS EMPTY => EXIT
   if (!incomeTitle.value || !incomeAmount.value) return;
 
-  // ADD INPUTs TO ENTRY_LIST
-  var income = {
-    id: CasStore.generateId(),
-    type: "income",
-    title: incomeTitle.value,
-    amount: +incomeAmount.value,
-  };
-  commitAndRender(CasStore.createAddOp(income));
+  if (EDITING_ENTRY_ID) {
+    commitAndRender(
+      CasStore.createEditOp(EDITING_ENTRY_ID, {
+        title: incomeTitle.value,
+        amount: +incomeAmount.value,
+      })
+    );
+    EDITING_ENTRY_ID = null;
+  } else {
+    // ADD INPUTs TO ENTRY_LIST
+    var income = {
+      id: CasStore.generateId(),
+      type: "income",
+      title: incomeTitle.value,
+      amount: +incomeAmount.value,
+    };
+    commitAndRender(CasStore.createAddOp(income));
+  }
   clearInput([incomeTitle, incomeAmount]);
 });
 
@@ -163,13 +184,20 @@ function editEntry(entryId) {
     expenseTitle.value = ENTRY.title;
     expenseAmount.value = ENTRY.amount;
   }
-  deleteEntry(entryId);
+  EDITING_ENTRY_ID = entryId;
+}
+
+function resetEditModeIfMissingEntries() {
+  if (EDITING_ENTRY_ID && !findEntryById(EDITING_ENTRY_ID)) {
+    EDITING_ENTRY_ID = null;
+  }
 }
 
 function updateUI() {
   income = calculateTotal("income", ENTRY_LIST);
   outcome = calculateTotal("expense", ENTRY_LIST);
   balance = Math.abs(calculateBalance(income, outcome));
+  resetEditModeIfMissingEntries();
 
   let sign = income >= outcome ? "$" : "-$";
 
