@@ -20,6 +20,8 @@
       labelExpenseAmount: 'Expense amount',
       labelIncomeTitle: 'Income title',
       labelIncomeAmount: 'Income amount',
+      editEntry: 'Edit entry',
+      deleteEntry: 'Delete entry',
     },
     zh: {
       appTitle: '记账应用',
@@ -40,6 +42,8 @@
       labelExpenseAmount: '支出金额',
       labelIncomeTitle: '收入标题',
       labelIncomeAmount: '收入金额',
+      editEntry: '编辑条目',
+      deleteEntry: '删除条目',
     },
   };
 

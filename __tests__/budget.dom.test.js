@@ -8,27 +8,27 @@ function setBudgetAppDom() {
         <div class="chart"></div>
       </div>
 
-      <div class="toggle">
-        <div class="first-tab">Expenses</div>
-        <div class="second-tab">Income</div>
-        <div class="third-tab focus">All</div>
+      <div class="toggle" role="tablist">
+        <button class="first-tab" type="button" role="tab" id="tab-expense" aria-selected="false">Expenses</button>
+        <button class="second-tab" type="button" role="tab" id="tab-income" aria-selected="false">Income</button>
+        <button class="third-tab focus" type="button" role="tab" id="tab-all" aria-selected="true">All</button>
       </div>
 
-      <div class="hide" id="expense">
+      <div class="hide" id="expense" role="tabpanel" aria-labelledby="tab-expense">
         <ul class="list"></ul>
         <input type="text" id="expense-title-input" />
         <input type="number" id="expense-amount-input" />
-        <div class="add-expense"></div>
+        <button class="add-expense" type="button"></button>
       </div>
 
-      <div class="hide" id="income">
+      <div class="hide" id="income" role="tabpanel" aria-labelledby="tab-income">
         <ul class="list"></ul>
         <input type="text" id="income-title-input" />
         <input type="number" id="income-amount-input" />
-        <div class="add-income"></div>
+        <button class="add-income" type="button"></button>
       </div>
 
-      <div id="all">
+      <div id="all" role="tabpanel" aria-labelledby="tab-all">
         <ul class="list"></ul>
       </div>
     </div>
@@ -121,7 +121,7 @@ describe("budget.js (DOM integration)", () => {
     document.getElementById("income-amount-input").value = "100";
     click(document.querySelector(".add-income"));
 
-    const deleteBtn = document.querySelector("#all .list li div#delete");
+    const deleteBtn = document.querySelector("#all .list li .delete-btn");
     click(deleteBtn);
 
     expect(JSON.parse(localStorage.getItem("entry_list"))).toEqual([]);
@@ -134,7 +134,7 @@ describe("budget.js (DOM integration)", () => {
     document.getElementById("expense-amount-input").value = "20";
     click(document.querySelector(".add-expense"));
 
-    const editBtn = document.querySelector("#all .list li div#edit");
+    const editBtn = document.querySelector("#all .list li .edit-btn");
     click(editBtn);
 
     expect(document.getElementById("expense-title-input").value).toBe("Food");
@@ -149,7 +149,7 @@ describe("budget.js (DOM integration)", () => {
     document.getElementById("income-amount-input").value = "30";
     click(document.querySelector(".add-income"));
 
-    const editBtn = document.querySelector("#all .list li div#edit");
+    const editBtn = document.querySelector("#all .list li .edit-btn");
     click(editBtn);
 
     expect(document.getElementById("income-title-input").value).toBe("Bonus");

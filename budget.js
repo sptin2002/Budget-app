@@ -31,6 +31,9 @@ let balance = 0,
 const DELETE = "delete",
   EDIT = "edit";
 
+// Fallback for environments without i18n.js (e.g., tests)
+const tFn = typeof t === "function" ? t : (k) => k;
+
 // LOOK IF THERE IS DATA IN LOCAL STORAGE
 let storedList = [];
 try {
@@ -99,23 +102,24 @@ allList.addEventListener("click", deleteOrEdit);
 
 // HELEPER FUNCS
 function deleteOrEdit(event) {
-  const targetBtn = event.target;
-  const entry = targetBtn.parentNode;
+  const btn = event.target.closest("[data-action]");
+  if (!btn) return;
+  const entry = btn.parentNode;
 
-  if (targetBtn.id == EDIT) {
+  if (btn.dataset.action === EDIT) {
     editEntry(entry);
-  } else if (targetBtn.id == DELETE) {
+  } else if (btn.dataset.action === DELETE) {
     deleteEntry(entry);
   }
 }
 
 function deleteEntry(entry) {
-  ENTRY_LIST.splice(entry.id, 1);
+  ENTRY_LIST.splice(entry.dataset.index, 1);
   updateUI();
 }
 
 function editEntry(entry) {
-  const ENTRY = ENTRY_LIST[entry.id];
+  const ENTRY = ENTRY_LIST[entry.dataset.index];
 
   if (ENTRY.type == "income") {
     incomeTitle.value = ENTRY.title;
@@ -154,10 +158,12 @@ function updateUI() {
 }
 
 function showEntry(list, type, title, amount, id) {
-  const entry = `<li id="${id}" class="${type}">
+  const editLabel = tFn("editEntry");
+  const deleteLabel = tFn("deleteEntry");
+  const entry = `<li id="entry-${id}" data-index="${id}" class="${type}">
                     <div class="entry">${title} : $${amount}</div>
-                    <div id="edit"></div>
-                    <div id="delete"></div>
+                    <button class="edit-btn" type="button" data-action="edit" data-i18n-aria-label="editEntry" aria-label="${editLabel}"></button>
+                    <button class="delete-btn" type="button" data-action="delete" data-i18n-aria-label="deleteEntry" aria-label="${deleteLabel}"></button>
                   </li>`;
   const position = "afterbegin";
   list.insertAdjacentHTML(position, entry);
@@ -200,9 +206,11 @@ function hide(elements) {
 
 function active(element) {
   element.classList.add("focus");
+  element.setAttribute("aria-selected", "true");
 }
 function inactive(elements) {
   elements.forEach((element) => {
     element.classList.remove("focus");
+    element.setAttribute("aria-selected", "false");
   });
 }
