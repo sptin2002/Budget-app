@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title data-i18n="privacyTitle">Privacy Policy</title>
+    <link href="./style.css" rel="stylesheet" type="text/css" />
+  </head>
+  <body class="privacy-page">
+    <div class="privacy-container">
+      <div class="privacy-header">
+        <a href="index.html" class="back-link" aria-label="Back to app">
+          <span class="back-arrow" aria-hidden="true">&larr;</span>
+          <span data-i18n="back">Back</span>
+        </a>
+        <h1 class="privacy-title" data-i18n="privacyTitle">Privacy Policy</h1>
+        <p class="last-updated">
+          <span data-i18n="lastUpdated">Last updated</span>: 2026-05-09
+        </p>
+      </div>
+
+      <main class="privacy-body">
+        <section class="privacy-content" lang="en">
+          <h2>1. What information this app stores</h2>
+          <p>BudgetApp enables saving records about transactions. This app does not store anything except:</p>
+          <ul>
+            <li>Entries about your transaction records (title, amount, type)</li>
+            <li>Your language preference</li>
+          </ul>
+
+          <h2>2. Where your information is stored</h2>
+          <p>All information is stored locally on your device. No server is involved, and your data never leaves your device. There is no account, registration, or cloud sync.</p>
+
+          <h2>3. Permissions</h2>
+          <p>This app does not request access to your contacts, location, camera, microphone, or any other system data. The only information it holds is what you enter into the app yourself.</p>
+
+          <h2>4. Third parties</h2>
+          <p>This app does not use any third-party services, including analytics, advertising, tracking, or third-party SDKs. Because no data leaves your device, nothing is shared with any third party.</p>
+
+          <h2>5. Cookies</h2>
+          <p>This app does not track you via cookies. If a cookie consent banner appears, it only confirms that no tracking cookies are used.</p>
+
+          <h2>6. How to delete your information</h2>
+          <p>You can erase all stored information at any time by uninstalling the app, or by clearing the app's storage from your device's settings (e.g. on Android: Settings → Apps → BudgetApp → Clear storage; on iOS: delete the app).</p>
+
+          <h2>7. Contact us</h2>
+          <p>For any questions regarding this policy, please contact the team via the GitHub repository.</p>
+        </section>
+
+        <section class="privacy-content" lang="zh" hidden>
+          <h2>1. 本应用存储的信息</h2>
+          <p>BudgetApp 用于保存交易记录。除以下内容外，本应用不会存储任何信息：</p>
+          <ul>
+            <li>你的交易记录条目（标题、金额、类型）</li>
+            <li>你的语言偏好</li>
+          </ul>
+
+          <h2>2. 信息的存储位置</h2>
+          <p>所有信息均仅存储在你的设备本地。不涉及任何服务器，你的数据不会离开你的设备。无需账户、注册或云同步。</p>
+
+          <h2>3. 权限</h2>
+          <p>本应用不会请求访问你的通讯录、位置、相机、麦克风或任何其他系统数据。它所保存的仅是你自己在应用中输入的信息。</p>
+
+          <h2>4. 第三方</h2>
+          <p>本应用不使用任何第三方服务，包括分析、广告、追踪或第三方 SDK。由于没有任何数据离开你的设备，因此不会与任何第三方共享任何信息。</p>
+
+          <h2>5. Cookie</h2>
+          <p>本应用不会通过 cookie 对你进行追踪。如果出现 cookie 同意提示，也仅会确认本应用未使用任何追踪 cookie。</p>
+
+          <h2>6. 如何删除你的信息</h2>
+          <p>你可以随时通过卸载本应用，或在设备设置中清除本应用的存储数据，来删除所有已存储的信息（例如：Android 上 设置 → 应用 → BudgetApp → 清除存储；iOS 上删除该应用即可）。</p>
+
+          <h2>7. 联系我们</h2>
+          <p>如对本政策有任何疑问，请通过 GitHub 仓库联系团队。</p>
+        </section>
+      </main>
+    </div>
+
+    <script src="./i18n.js"></script>
+    <script>
+      (function () {
+        function syncPrivacyLang() {
+          var lang = localStorage.getItem('lang') || 'en';
+          document.documentElement.lang = lang;
+          document.querySelectorAll('.privacy-content').forEach(function (el) {
+            el.hidden = el.getAttribute('lang') !== lang;
+          });
+        }
+        document.addEventListener('DOMContentLoaded', syncPrivacyLang);
+      })();
+    </script>
+  </body>
+</html>

@@ -14,6 +14,10 @@
       placeholderAmount: '$0',
       entryTemplate: '{title} : {currency}{amount}',
       langLabel: 'Language',
+      privacy: 'Privacy',
+      privacyTitle: 'Privacy Policy',
+      back: 'Back',
+      lastUpdated: 'Last updated',
     },
     zh: {
       appTitle: '记账应用',
@@ -28,6 +32,10 @@
       placeholderAmount: '¥0',
       entryTemplate: '{title} : {currency}{amount}',
       langLabel: '语言',
+      privacy: '隐私',
+      privacyTitle: '隐私政策',
+      back: '返回',
+      lastUpdated: '最后更新',
     },
   };
 
