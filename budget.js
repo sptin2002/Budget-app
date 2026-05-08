@@ -18,11 +18,13 @@ const allBtn = document.querySelector(".third-tab");
 const addExpense = document.querySelector(".add-expense");
 const expenseTitle = document.getElementById("expense-title-input");
 const expenseAmount = document.getElementById("expense-amount-input");
-
+const expenseTitleError = document.getElementById("expense-title-error");
+const expenseAmountError = document.getElementById("expense-amount-error");
 const addIncome = document.querySelector(".add-income");
 const incomeTitle = document.getElementById("income-title-input");
 const incomeAmount = document.getElementById("income-amount-input");
-
+const incomeTitleError = document.getElementById("income-title-error");
+const incomeAmountError = document.getElementById("income-amount-error");
 //VARIABLES
 let ENTRY_LIST;
 let balance = 0,
@@ -32,7 +34,7 @@ const DELETE = "delete",
   EDIT = "edit";
 
 // LOOK IF THERE IS DATA IN LOCAL STORAGE
-ENTRY_LIST = JSON.parse(localStorage.getItem("entry_list")) || [];
+ENTRY_LIST = loadEntries();
 updateUI();
 
 //EVENT LISTENERS
@@ -54,17 +56,33 @@ allBtn.addEventListener("click", function () {
   active(allBtn);
   inactive([incomeBtn, expenseBtn]);
 });
-
 addExpense.addEventListener("click", function () {
-  // CHECK IF ONE OF THE INPUT IS EMPTY => EXIT
-  if (!expenseTitle.value || !expenseAmount.value) return;
+  const validationResult = validateEntry(expenseTitle.value, expenseAmount.value);
 
-  // ADD INPUTs TO ENTRY_LIST
+  if (!validationResult.valid) {
+    showValidationErrors(
+      expenseTitle,
+      expenseAmount,
+      expenseTitleError,
+      expenseAmountError,
+      validationResult.errors
+    );
+    return;
+  }
+
+  clearValidationErrors(
+    expenseTitle,
+    expenseAmount,
+    expenseTitleError,
+    expenseAmountError
+  );
+
   let expense = {
     type: "expense",
-    title: expenseTitle.value,
-    amount: +expenseAmount.value,
+    title: validationResult.value.title,
+    amount: validationResult.value.amount,
   };
+
   ENTRY_LIST.push(expense);
 
   updateUI();
@@ -72,15 +90,32 @@ addExpense.addEventListener("click", function () {
 });
 
 addIncome.addEventListener("click", function () {
-  // CHECK IF ONE OF THE INPUT IS EMPTY => EXIT
-  if (!incomeTitle.value || !incomeAmount.value) return;
+  const validationResult = validateEntry(incomeTitle.value, incomeAmount.value);
 
-  // ADD INPUTs TO ENTRY_LIST
+  if (!validationResult.valid) {
+    showValidationErrors(
+      incomeTitle,
+      incomeAmount,
+      incomeTitleError,
+      incomeAmountError,
+      validationResult.errors
+    );
+    return;
+  }
+
+  clearValidationErrors(
+    incomeTitle,
+    incomeAmount,
+    incomeTitleError,
+    incomeAmountError
+  );
+
   let income = {
     type: "income",
-    title: incomeTitle.value,
-    amount: +incomeAmount.value,
+    title: validationResult.value.title,
+    amount: validationResult.value.amount,
   };
+
   ENTRY_LIST.push(income);
 
   updateUI();
@@ -93,31 +128,42 @@ allList.addEventListener("click", deleteOrEdit);
 
 // HELEPER FUNCS
 function deleteOrEdit(event) {
-  const targetBtn = event.target;
-  const entry = targetBtn.parentNode;
+  const targetBtn = event.target.closest("button[data-action]");
+  if (!targetBtn) return;
 
-  if (targetBtn.id == EDIT) {
+  const entry = targetBtn.closest("li");
+  if (!entry) return;
+
+  if (targetBtn.dataset.action === EDIT) {
     editEntry(entry);
-  } else if (targetBtn.id == DELETE) {
+  } else if (targetBtn.dataset.action === DELETE) {
     deleteEntry(entry);
   }
 }
 
 function deleteEntry(entry) {
-  ENTRY_LIST.splice(entry.id, 1);
+  const index = Number(entry.dataset.index);
+  if (!Number.isInteger(index)) return;
+
+  ENTRY_LIST.splice(index, 1);
   updateUI();
 }
 
 function editEntry(entry) {
-  const ENTRY = ENTRY_LIST[entry.id];
+  const index = Number(entry.dataset.index);
+  if (!Number.isInteger(index)) return;
 
-  if (ENTRY.type == "income") {
-    incomeTitle.value = ENTRY.title;
-    incomeAmount.value = ENTRY.amount;
-  } else if (ENTRY.type == "expense") {
-    expenseTitle.value = ENTRY.title;
-    expenseAmount.value = ENTRY.amount;
+  const selectedEntry = ENTRY_LIST[index];
+  if (!selectedEntry) return;
+
+  if (selectedEntry.type === "income") {
+    incomeTitle.value = selectedEntry.title;
+    incomeAmount.value = selectedEntry.amount;
+  } else if (selectedEntry.type === "expense") {
+    expenseTitle.value = selectedEntry.title;
+    expenseAmount.value = selectedEntry.amount;
   }
+
   deleteEntry(entry);
 }
 
@@ -144,17 +190,32 @@ function updateUI() {
     showEntry(allList, entry.type, entry.title, entry.amount, index);
   });
   updateChart(income, outcome);
-  localStorage.setItem("entry_list", JSON.stringify(ENTRY_LIST));
+  saveEntries(ENTRY_LIST);
 }
 
 function showEntry(list, type, title, amount, id) {
-  const entry = `<li id="${id}" class="${type}">
-                    <div class="entry">${title} : $${amount}</div>
-                    <div id="edit"></div>
-                    <div id="delete"></div>
-                  </li>`;
-  const position = "afterbegin";
-  list.insertAdjacentHTML(position, entry);
+  const listItem = document.createElement("li");
+  listItem.dataset.index = id;
+  listItem.className = type;
+
+  const entryText = document.createElement("div");
+  entryText.className = "entry";
+  entryText.textContent = `${title} : $${amount}`;
+
+  const editButton = document.createElement("button");
+  editButton.className = "edit";
+  editButton.type = "button";
+  editButton.dataset.action = EDIT;
+  editButton.setAttribute("aria-label", `Edit ${title}`);
+
+  const deleteButton = document.createElement("button");
+  deleteButton.className = "delete";
+  deleteButton.type = "button";
+  deleteButton.dataset.action = DELETE;
+  deleteButton.setAttribute("aria-label", `Delete ${title}`);
+
+  listItem.append(entryText, editButton, deleteButton);
+  list.prepend(listItem);
 }
 
 function clearElement(elements) {
@@ -199,4 +260,100 @@ function inactive(elements) {
   elements.forEach((element) => {
     element.classList.remove("focus");
   });
+}
+
+function showValidationErrors(titleInput, amountInput, titleErrorElement, amountErrorElement, errors) {
+  if (titleErrorElement) {
+    titleErrorElement.textContent = errors.title || "";
+  }
+
+  if (amountErrorElement) {
+    amountErrorElement.textContent = errors.amount || "";
+  }
+
+  titleInput.classList.toggle("input-error", Boolean(errors.title));
+  amountInput.classList.toggle("input-error", Boolean(errors.amount));
+}
+
+function clearValidationErrors(titleInput, amountInput, titleErrorElement, amountErrorElement) {
+  if (titleErrorElement) {
+    titleErrorElement.textContent = "";
+  }
+
+  if (amountErrorElement) {
+    amountErrorElement.textContent = "";
+  }
+
+  titleInput.classList.remove("input-error");
+  amountInput.classList.remove("input-error");
+}
+
+function validateEntry(title, amount) {
+  const trimmedTitle = title.trim();
+  const numericAmount = Number(amount);
+  const errors = {};
+
+  if (!trimmedTitle) {
+    errors.title = "Title is required.";
+  }
+
+  if (!amount || !Number.isFinite(numericAmount) || numericAmount <= 0) {
+    errors.amount = "Amount must be greater than 0.";
+  }
+
+  if (numericAmount > 1000000) {
+    errors.amount = "Amount is too large.";
+  }
+
+  return {
+    valid: Object.keys(errors).length === 0,
+    errors,
+    value: {
+      title: trimmedTitle,
+      amount: numericAmount,
+    },
+  };
+}
+
+function loadEntries() {
+  try {
+    const rawEntries = localStorage.getItem("entry_list");
+
+    if (!rawEntries) {
+      return [];
+    }
+
+    const parsedEntries = JSON.parse(rawEntries);
+
+    if (!Array.isArray(parsedEntries)) {
+      localStorage.removeItem("entry_list");
+      return [];
+    }
+
+    return parsedEntries.filter(isValidStoredEntry);
+  } catch (error) {
+    console.error("Failed to load entries from localStorage:", error);
+    localStorage.removeItem("entry_list");
+    return [];
+  }
+}
+
+function saveEntries(entries) {
+  try {
+    localStorage.setItem("entry_list", JSON.stringify(entries));
+  } catch (error) {
+    console.error("Failed to save entries to localStorage:", error);
+  }
+}
+
+function isValidStoredEntry(entry) {
+  return (
+    entry &&
+    (entry.type === "income" || entry.type === "expense") &&
+    typeof entry.title === "string" &&
+    typeof entry.amount === "number" &&
+    Number.isFinite(entry.amount) &&
+    entry.amount > 0
+  );
+  
 }
