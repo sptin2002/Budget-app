@@ -10,31 +10,39 @@
   <body>
     <div class="budget-container">
       <div class="app-title">
-        <a href="">Budget<b>App</b></a>
-      </div>
+          <a href=""><span data-i18n="appTitle"></span></a>
+        </div>
+        <div class="lang-select">
+          <label for="language-select" data-i18n="langLabel"></label>
+          <select id="language-select">
+            <option value="en">English</option>
+            <option value="zh">中文</option>
+          </select>
+        </div>
+        <a class="privacy-link" href="privacy.html" data-i18n="privacy">Privacy</a>
       <div class="budget-header">
         <div class="balance">
-          <div class="title">Balance</div>
+          <div class="title" data-i18n="balance"></div>
           <div class="value"><small>$</small>0</div>
         </div>
         <div class="account">
           <div class="income">
-            <div class="title">Income</div>
+            <div class="title" data-i18n="income"></div>
             <div class="income-total"><small>$</small>0</div>
           </div>
           <div class="chart"></div>
           <div class="outcome">
-            <div class="title">Outcome</div>
+            <div class="title" data-i18n="outcome"></div>
             <div class="outcome-total"><small>$</small>0</div>
           </div>
         </div>
       </div>
       <div class="budget-dashboard">
-        <div class="dash-title">Dashboard</div>
+        <div class="dash-title" data-i18n="dashboard"></div>
         <div class="toggle">
-          <div class="first-tab">Expenses</div>
-          <div class="second-tab">Income</div>
-          <div class="third-tab focus">All</div>
+          <div class="first-tab" data-i18n="tabExpenses">Expenses</div>
+          <div class="second-tab" data-i18n="tabIncome">Income</div>
+          <div class="third-tab focus" data-i18n="tabAll">All</div>
         </div>
         <div class="hide" id="expense">
           <ul class="list"></ul>
@@ -43,13 +51,13 @@
               type="text"
               id="expense-title-input"
               name="title"
-              placeholder="title"
+              data-i18n-placeholder="placeholderTitle"
             />
             <input
               type="number"
               id="expense-amount-input"
               name="amount"
-              placeholder="$0"
+              data-i18n-placeholder="placeholderAmount"
             />
             <div class="add-expense"><img src="icon/plus.png" alt="+" /></div>
           </div>
@@ -61,13 +69,13 @@
               type="text"
               id="income-title-input"
               name="title"
-              placeholder="title"
+              data-i18n-placeholder="placeholderTitle"
             />
             <input
               type="number"
               id="income-amount-input"
               name="amount"
-              placeholder="$0"
+              data-i18n-placeholder="placeholderAmount"
             />
             <div class="add-income"><img src="icon/plus.png" alt="+" /></div>
           </div>
@@ -78,6 +86,7 @@
       </div>
     </div>
     <script src="./storage.js"></script>
+    <script src="./i18n.js"></script>
     <script src="./chart.js"></script>
     <script src="./budget.js"></script>
   </body>
