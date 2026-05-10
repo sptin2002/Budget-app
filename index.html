@@ -18,6 +18,7 @@
             <option value="zh">中文</option>
           </select>
         </div>
+        <a class="privacy-link" href="privacy.html" data-i18n="privacy">Privacy</a>
         <div class="budget-header">
           <div class="balance">
             <div class="title" data-i18n="balance"></div>
@@ -73,17 +74,32 @@
             All
           </button>
         </div>
-        <div class="hide" id="expense" role="tabpanel" aria-labelledby="tab-expense">
+        <div
+          class="hide"
+          id="expense"
+          role="tabpanel"
+          aria-labelledby="tab-expense"
+        >
           <ul class="list"></ul>
           <div class="input">
-            <label class="sr-only" for="expense-title-input" data-i18n="labelExpenseTitle">Expense title</label>
+            <label
+              class="sr-only"
+              for="expense-title-input"
+              data-i18n="labelExpenseTitle"
+              >Expense title</label
+            >
             <input
               type="text"
               id="expense-title-input"
               name="title"
               data-i18n-placeholder="placeholderTitle"
             />
-            <label class="sr-only" for="expense-amount-input" data-i18n="labelExpenseAmount">Expense amount</label>
+            <label
+              class="sr-only"
+              for="expense-amount-input"
+              data-i18n="labelExpenseAmount"
+              >Expense amount</label
+            >
             <input
               type="number"
               id="expense-amount-input"
@@ -100,17 +116,32 @@
             </button>
           </div>
         </div>
-        <div class="hide" id="income" role="tabpanel" aria-labelledby="tab-income">
+        <div
+          class="hide"
+          id="income"
+          role="tabpanel"
+          aria-labelledby="tab-income"
+        >
           <ul class="list"></ul>
           <div class="input">
-            <label class="sr-only" for="income-title-input" data-i18n="labelIncomeTitle">Income title</label>
+            <label
+              class="sr-only"
+              for="income-title-input"
+              data-i18n="labelIncomeTitle"
+              >Income title</label
+            >
             <input
               type="text"
               id="income-title-input"
               name="title"
               data-i18n-placeholder="placeholderTitle"
             />
-            <label class="sr-only" for="income-amount-input" data-i18n="labelIncomeAmount">Income amount</label>
+            <label
+              class="sr-only"
+              for="income-amount-input"
+              data-i18n="labelIncomeAmount"
+              >Income amount</label
+            >
             <input
               type="number"
               id="income-amount-input"
@@ -132,6 +163,7 @@
         </div>
       </main>
     </div>
+    <script src="./storage.js"></script>
     <script src="./i18n.js"></script>
     <script src="./chart.js"></script>
     <script src="./budget.js"></script>

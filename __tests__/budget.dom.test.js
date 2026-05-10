@@ -1,3 +1,5 @@
+const CasStore = require("../storage.js");
+
 function setBudgetAppDom() {
   document.body.innerHTML = `
     <div class="budget-container">
@@ -55,7 +57,7 @@ describe("budget.js (DOM integration)", () => {
     const addIncome = document.querySelector(".add-income");
     click(addIncome);
 
-    expect(JSON.parse(localStorage.getItem("entry_list"))).toEqual([]);
+    expect(CasStore.loadState().entries).toEqual([]);
     expect(global.updateChart).toHaveBeenCalledTimes(1);
   });
 
@@ -63,7 +65,7 @@ describe("budget.js (DOM integration)", () => {
     const addExpense = document.querySelector(".add-expense");
     click(addExpense);
 
-    expect(JSON.parse(localStorage.getItem("entry_list"))).toEqual([]);
+    expect(CasStore.loadState().entries).toEqual([]);
     expect(global.updateChart).toHaveBeenCalledTimes(1);
   });
 
@@ -73,9 +75,14 @@ describe("budget.js (DOM integration)", () => {
 
     click(document.querySelector(".add-income"));
 
-    const stored = JSON.parse(localStorage.getItem("entry_list"));
+    const stored = CasStore.loadState().entries;
     expect(stored).toHaveLength(1);
-    expect(stored[0]).toEqual({ type: "income", title: "Salary", amount: 100 });
+    expect(stored[0]).toMatchObject({
+      type: "income",
+      title: "Salary",
+      amount: 100,
+    });
+    expect(stored[0].id).toEqual(expect.any(String));
 
     expect(document.querySelector(".income-total").innerHTML).toBe(
       "<small>$</small>100"
@@ -99,9 +106,14 @@ describe("budget.js (DOM integration)", () => {
 
     click(document.querySelector(".add-expense"));
 
-    const stored = JSON.parse(localStorage.getItem("entry_list"));
+    const stored = CasStore.loadState().entries;
     expect(stored).toHaveLength(1);
-    expect(stored[0]).toEqual({ type: "expense", title: "Rent", amount: 50 });
+    expect(stored[0]).toMatchObject({
+      type: "expense",
+      title: "Rent",
+      amount: 50,
+    });
+    expect(stored[0].id).toEqual(expect.any(String));
 
     expect(document.querySelector(".income-total").innerHTML).toBe(
       "<small>$</small>0"
@@ -124,39 +136,61 @@ describe("budget.js (DOM integration)", () => {
     const deleteBtn = document.querySelector("#all .list li .delete-btn");
     click(deleteBtn);
 
-    expect(JSON.parse(localStorage.getItem("entry_list"))).toEqual([]);
+    expect(CasStore.loadState().entries).toEqual([]);
     expect(document.querySelectorAll("#all .list li")).toHaveLength(0);
     expect(global.updateChart).toHaveBeenLastCalledWith(0, 0);
   });
 
-  test("edits an expense entry: copies values to inputs and removes entry", () => {
+  test("edits an expense entry in place", () => {
     document.getElementById("expense-title-input").value = "Food";
     document.getElementById("expense-amount-input").value = "20";
     click(document.querySelector(".add-expense"));
 
+    const originalEntry = CasStore.loadState().entries[0];
     const editBtn = document.querySelector("#all .list li .edit-btn");
     click(editBtn);
 
     expect(document.getElementById("expense-title-input").value).toBe("Food");
     expect(document.getElementById("expense-amount-input").value).toBe("20");
 
-    expect(JSON.parse(localStorage.getItem("entry_list"))).toEqual([]);
-    expect(document.querySelectorAll("#all .list li")).toHaveLength(0);
+    document.getElementById("expense-title-input").value = "Groceries";
+    document.getElementById("expense-amount-input").value = "30";
+    click(document.querySelector(".add-expense"));
+
+    expect(CasStore.loadState().entries).toHaveLength(1);
+    expect(CasStore.loadState().entries[0]).toMatchObject({
+      id: originalEntry.id,
+      type: "expense",
+      title: "Groceries",
+      amount: 30,
+    });
+    expect(document.querySelectorAll("#all .list li")).toHaveLength(1);
   });
 
-  test("edits an income entry: copies values to inputs and removes entry", () => {
+  test("edits an income entry in place", () => {
     document.getElementById("income-title-input").value = "Bonus";
     document.getElementById("income-amount-input").value = "30";
     click(document.querySelector(".add-income"));
 
+    const originalEntry = CasStore.loadState().entries[0];
     const editBtn = document.querySelector("#all .list li .edit-btn");
     click(editBtn);
 
     expect(document.getElementById("income-title-input").value).toBe("Bonus");
     expect(document.getElementById("income-amount-input").value).toBe("30");
 
-    expect(JSON.parse(localStorage.getItem("entry_list"))).toEqual([]);
-    expect(document.querySelectorAll("#all .list li")).toHaveLength(0);
+    document.getElementById("income-title-input").value = "Annual Bonus";
+    document.getElementById("income-amount-input").value = "45";
+    click(document.querySelector(".add-income"));
+
+    expect(CasStore.loadState().entries).toHaveLength(1);
+    expect(CasStore.loadState().entries[0]).toMatchObject({
+      id: originalEntry.id,
+      type: "income",
+      title: "Annual Bonus",
+      amount: 45,
+    });
+    expect(document.querySelectorAll("#all .list li")).toHaveLength(1);
   });
 
   test("switches tabs and updates visibility and focus", () => {

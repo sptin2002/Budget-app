@@ -23,8 +23,16 @@ const addIncome = document.querySelector(".add-income");
 const incomeTitle = document.getElementById("income-title-input");
 const incomeAmount = document.getElementById("income-amount-input");
 
+//CAS STORE
+const CasStore =
+  typeof module === "object" && module.exports
+    ? require("./storage")
+    : window.CasStore;
+
 //VARIABLES
+let STATE;
 let ENTRY_LIST;
+let EDITING_ENTRY_ID = null;
 let balance = 0,
   income = 0,
   outcome = 0;
@@ -32,17 +40,46 @@ const DELETE = "delete",
   EDIT = "edit";
 
 // Fallback for environments without i18n.js (e.g., tests)
-const tFn = typeof t === "function" ? t : (k) => k;
+const tFn = typeof t === "function" ? t : (key) => key;
 
-// LOOK IF THERE IS DATA IN LOCAL STORAGE
-let storedList = [];
-try {
-  storedList = JSON.parse(localStorage.getItem("entry_list")) || [];
-} catch (error) {
-  storedList = [];
+function applyState(state) {
+  STATE = state;
+  ENTRY_LIST = state.entries;
 }
-ENTRY_LIST = Array.isArray(storedList) ? storedList : [];
-updateUI();
+
+function syncFromStorage(persistIfNeeded) {
+  const state = CasStore.loadState({ persistIfNeeded });
+  applyState(state);
+  updateUI();
+}
+
+// Commit one operation with CAS and refresh the UI from the new state.
+function commitAndRender(op) {
+  const result = CasStore.commitWithCas(op, { maxRetries: 5 });
+  applyState(result.state);
+  updateUI();
+
+  if (!result.ok) {
+    console.warn("CAS conflict: please retry your action.");
+  }
+}
+
+function findEntryById(id) {
+  for (let i = 0; i < ENTRY_LIST.length; i += 1) {
+    if (ENTRY_LIST[i].id === id) return ENTRY_LIST[i];
+  }
+  return null;
+}
+
+// INITIAL LOAD
+syncFromStorage(true);
+
+// Sync from other tabs when storage changes.
+window.addEventListener("storage", function (event) {
+  if (event.key === CasStore.STORAGE_KEY) {
+    syncFromStorage(false);
+  }
+});
 
 //EVENT LISTENERS
 expenseBtn.addEventListener("click", function () {
@@ -68,15 +105,24 @@ addExpense.addEventListener("click", function () {
   // CHECK IF ONE OF THE INPUT IS EMPTY => EXIT
   if (!expenseTitle.value || !expenseAmount.value) return;
 
-  // ADD INPUTs TO ENTRY_LIST
-  let expense = {
-    type: "expense",
-    title: expenseTitle.value,
-    amount: +expenseAmount.value,
-  };
-  ENTRY_LIST.push(expense);
-
-  updateUI();
+  if (EDITING_ENTRY_ID) {
+    commitAndRender(
+      CasStore.createEditOp(EDITING_ENTRY_ID, {
+        title: expenseTitle.value,
+        amount: +expenseAmount.value,
+      })
+    );
+    EDITING_ENTRY_ID = null;
+  } else {
+    // ADD INPUTs TO ENTRY_LIST
+    const expense = {
+      id: CasStore.generateId(),
+      type: "expense",
+      title: expenseTitle.value,
+      amount: +expenseAmount.value,
+    };
+    commitAndRender(CasStore.createAddOp(expense));
+  }
   clearInput([expenseTitle, expenseAmount]);
 });
 
@@ -84,15 +130,24 @@ addIncome.addEventListener("click", function () {
   // CHECK IF ONE OF THE INPUT IS EMPTY => EXIT
   if (!incomeTitle.value || !incomeAmount.value) return;
 
-  // ADD INPUTs TO ENTRY_LIST
-  let income = {
-    type: "income",
-    title: incomeTitle.value,
-    amount: +incomeAmount.value,
-  };
-  ENTRY_LIST.push(income);
-
-  updateUI();
+  if (EDITING_ENTRY_ID) {
+    commitAndRender(
+      CasStore.createEditOp(EDITING_ENTRY_ID, {
+        title: incomeTitle.value,
+        amount: +incomeAmount.value,
+      })
+    );
+    EDITING_ENTRY_ID = null;
+  } else {
+    // ADD INPUTs TO ENTRY_LIST
+    const income = {
+      id: CasStore.generateId(),
+      type: "income",
+      title: incomeTitle.value,
+      amount: +incomeAmount.value,
+    };
+    commitAndRender(CasStore.createAddOp(income));
+  }
   clearInput([incomeTitle, incomeAmount]);
 });
 
@@ -104,22 +159,27 @@ allList.addEventListener("click", deleteOrEdit);
 function deleteOrEdit(event) {
   const btn = event.target.closest("[data-action]");
   if (!btn) return;
+
   const entry = btn.parentNode;
+  const entryId = entry.getAttribute("data-id");
+
+  if (!entryId) return;
 
   if (btn.dataset.action === EDIT) {
-    editEntry(entry);
+    editEntry(entryId);
   } else if (btn.dataset.action === DELETE) {
-    deleteEntry(entry);
+    deleteEntry(entryId);
   }
 }
 
-function deleteEntry(entry) {
-  ENTRY_LIST.splice(entry.dataset.index, 1);
-  updateUI();
+function deleteEntry(entryId) {
+  commitAndRender(CasStore.createDeleteOp(entryId));
 }
 
-function editEntry(entry) {
-  const ENTRY = ENTRY_LIST[entry.dataset.index];
+function editEntry(entryId) {
+  const ENTRY = findEntryById(entryId);
+
+  if (!ENTRY) return;
 
   if (ENTRY.type == "income") {
     incomeTitle.value = ENTRY.title;
@@ -128,15 +188,22 @@ function editEntry(entry) {
     expenseTitle.value = ENTRY.title;
     expenseAmount.value = ENTRY.amount;
   }
-  deleteEntry(entry);
+  EDITING_ENTRY_ID = entryId;
+}
+
+function resetEditModeIfMissingEntries() {
+  if (EDITING_ENTRY_ID && !findEntryById(EDITING_ENTRY_ID)) {
+    EDITING_ENTRY_ID = null;
+  }
 }
 
 function updateUI() {
   income = calculateTotal("income", ENTRY_LIST);
   outcome = calculateTotal("expense", ENTRY_LIST);
   balance = Math.abs(calculateBalance(income, outcome));
+  resetEditModeIfMissingEntries();
 
-  let sign = income >= outcome ? "$" : "-$";
+  const sign = income >= outcome ? "$" : "-$";
 
   //UPDATE UI
   balanceEl.innerHTML = `<small>${sign}</small>${balance}`;
@@ -145,22 +212,21 @@ function updateUI() {
 
   clearElement([expenseList, incomeList, allList]);
 
-  ENTRY_LIST.forEach((entry, index) => {
+  ENTRY_LIST.forEach((entry) => {
     if (entry.type == "expense") {
-      showEntry(expenseList, entry.type, entry.title, entry.amount, index);
+      showEntry(expenseList, entry.type, entry.title, entry.amount, entry.id);
     } else if (entry.type == "income") {
-      showEntry(incomeList, entry.type, entry.title, entry.amount, index);
+      showEntry(incomeList, entry.type, entry.title, entry.amount, entry.id);
     }
-    showEntry(allList, entry.type, entry.title, entry.amount, index);
+    showEntry(allList, entry.type, entry.title, entry.amount, entry.id);
   });
   updateChart(income, outcome);
-  localStorage.setItem("entry_list", JSON.stringify(ENTRY_LIST));
 }
 
 function showEntry(list, type, title, amount, id) {
   const editLabel = tFn("editEntry");
   const deleteLabel = tFn("deleteEntry");
-  const entry = `<li id="entry-${id}" data-index="${id}" class="${type}">
+  const entry = `<li id="entry-${id}" data-id="${id}" data-index="${id}" class="${type}">
                     <div class="entry">${title} : $${amount}</div>
                     <button class="edit-btn" type="button" data-action="edit" data-i18n-aria-label="editEntry" aria-label="${editLabel}"></button>
                     <button class="delete-btn" type="button" data-action="delete" data-i18n-aria-label="deleteEntry" aria-label="${deleteLabel}"></button>
