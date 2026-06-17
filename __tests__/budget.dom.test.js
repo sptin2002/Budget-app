@@ -1,0 +1,228 @@
+const CasStore = require("../storage.js");
+
+function setBudgetAppDom() {
+  document.body.innerHTML = `
+    <div class="budget-container">
+      <div class="budget-header">
+        <div class="balance"><div class="value"></div></div>
+        <div class="income-total"></div>
+        <div class="outcome-total"></div>
+        <div class="chart"></div>
+      </div>
+
+      <div class="toggle" role="tablist">
+        <button class="first-tab" type="button" role="tab" id="tab-expense" aria-selected="false">Expenses</button>
+        <button class="second-tab" type="button" role="tab" id="tab-income" aria-selected="false">Income</button>
+        <button class="third-tab focus" type="button" role="tab" id="tab-all" aria-selected="true">All</button>
+      </div>
+
+      <div class="hide" id="expense" role="tabpanel" aria-labelledby="tab-expense">
+        <ul class="list"></ul>
+        <input type="text" id="expense-title-input" />
+        <input type="number" id="expense-amount-input" />
+        <button class="add-expense" type="button"></button>
+      </div>
+
+      <div class="hide" id="income" role="tabpanel" aria-labelledby="tab-income">
+        <ul class="list"></ul>
+        <input type="text" id="income-title-input" />
+        <input type="number" id="income-amount-input" />
+        <button class="add-income" type="button"></button>
+      </div>
+
+      <div id="all" role="tabpanel" aria-labelledby="tab-all">
+        <ul class="list"></ul>
+      </div>
+    </div>
+  `;
+}
+
+function click(element) {
+  element.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+}
+
+describe("budget.js (DOM integration)", () => {
+  beforeEach(() => {
+    jest.resetModules();
+    localStorage.clear();
+    setBudgetAppDom();
+
+    global.updateChart = jest.fn();
+
+    // Load the app after DOM + globals are ready
+    require("../budget.js");
+  });
+
+  test("does not add income when inputs are empty", () => {
+    const addIncome = document.querySelector(".add-income");
+    click(addIncome);
+
+    expect(CasStore.loadState().entries).toEqual([]);
+    expect(global.updateChart).toHaveBeenCalledTimes(1);
+  });
+
+  test("does not add expense when inputs are empty", () => {
+    const addExpense = document.querySelector(".add-expense");
+    click(addExpense);
+
+    expect(CasStore.loadState().entries).toEqual([]);
+    expect(global.updateChart).toHaveBeenCalledTimes(1);
+  });
+
+  test("adds an income entry and updates totals", () => {
+    document.getElementById("income-title-input").value = "Salary";
+    document.getElementById("income-amount-input").value = "100";
+
+    click(document.querySelector(".add-income"));
+
+    const stored = CasStore.loadState().entries;
+    expect(stored).toHaveLength(1);
+    expect(stored[0]).toMatchObject({
+      type: "income",
+      title: "Salary",
+      amount: 100,
+    });
+    expect(stored[0].id).toEqual(expect.any(String));
+
+    expect(document.querySelector(".income-total").innerHTML).toBe(
+      "<small>$</small>100"
+    );
+    expect(document.querySelector(".outcome-total").innerHTML).toBe(
+      "<small>$</small>0"
+    );
+    expect(document.querySelector(".balance .value").innerHTML).toBe(
+      "<small>$</small>100"
+    );
+
+    expect(document.querySelectorAll("#income .list li")).toHaveLength(1);
+    expect(document.querySelectorAll("#all .list li")).toHaveLength(1);
+
+    expect(global.updateChart).toHaveBeenLastCalledWith(100, 0);
+  });
+
+  test("adds an expense entry and shows negative sign when outcome > income", () => {
+    document.getElementById("expense-title-input").value = "Rent";
+    document.getElementById("expense-amount-input").value = "50";
+
+    click(document.querySelector(".add-expense"));
+
+    const stored = CasStore.loadState().entries;
+    expect(stored).toHaveLength(1);
+    expect(stored[0]).toMatchObject({
+      type: "expense",
+      title: "Rent",
+      amount: 50,
+    });
+    expect(stored[0].id).toEqual(expect.any(String));
+
+    expect(document.querySelector(".income-total").innerHTML).toBe(
+      "<small>$</small>0"
+    );
+    expect(document.querySelector(".outcome-total").innerHTML).toBe(
+      "<small>$</small>50"
+    );
+    expect(document.querySelector(".balance .value").innerHTML).toBe(
+      "<small>-$</small>50"
+    );
+
+    expect(global.updateChart).toHaveBeenLastCalledWith(0, 50);
+  });
+
+  test("deletes an entry when clicking the delete button", () => {
+    document.getElementById("income-title-input").value = "Salary";
+    document.getElementById("income-amount-input").value = "100";
+    click(document.querySelector(".add-income"));
+
+    const deleteBtn = document.querySelector("#all .list li .delete-btn");
+    click(deleteBtn);
+
+    expect(CasStore.loadState().entries).toEqual([]);
+    expect(document.querySelectorAll("#all .list li")).toHaveLength(0);
+    expect(global.updateChart).toHaveBeenLastCalledWith(0, 0);
+  });
+
+  test("edits an expense entry in place", () => {
+    document.getElementById("expense-title-input").value = "Food";
+    document.getElementById("expense-amount-input").value = "20";
+    click(document.querySelector(".add-expense"));
+
+    const originalEntry = CasStore.loadState().entries[0];
+    const editBtn = document.querySelector("#all .list li .edit-btn");
+    click(editBtn);
+
+    expect(document.getElementById("expense-title-input").value).toBe("Food");
+    expect(document.getElementById("expense-amount-input").value).toBe("20");
+
+    document.getElementById("expense-title-input").value = "Groceries";
+    document.getElementById("expense-amount-input").value = "30";
+    click(document.querySelector(".add-expense"));
+
+    expect(CasStore.loadState().entries).toHaveLength(1);
+    expect(CasStore.loadState().entries[0]).toMatchObject({
+      id: originalEntry.id,
+      type: "expense",
+      title: "Groceries",
+      amount: 30,
+    });
+    expect(document.querySelectorAll("#all .list li")).toHaveLength(1);
+  });
+
+  test("edits an income entry in place", () => {
+    document.getElementById("income-title-input").value = "Bonus";
+    document.getElementById("income-amount-input").value = "30";
+    click(document.querySelector(".add-income"));
+
+    const originalEntry = CasStore.loadState().entries[0];
+    const editBtn = document.querySelector("#all .list li .edit-btn");
+    click(editBtn);
+
+    expect(document.getElementById("income-title-input").value).toBe("Bonus");
+    expect(document.getElementById("income-amount-input").value).toBe("30");
+
+    document.getElementById("income-title-input").value = "Annual Bonus";
+    document.getElementById("income-amount-input").value = "45";
+    click(document.querySelector(".add-income"));
+
+    expect(CasStore.loadState().entries).toHaveLength(1);
+    expect(CasStore.loadState().entries[0]).toMatchObject({
+      id: originalEntry.id,
+      type: "income",
+      title: "Annual Bonus",
+      amount: 45,
+    });
+    expect(document.querySelectorAll("#all .list li")).toHaveLength(1);
+  });
+
+  test("switches tabs and updates visibility and focus", () => {
+    const expenseBtn = document.querySelector(".first-tab");
+    const incomeBtn = document.querySelector(".second-tab");
+    const allBtn = document.querySelector(".third-tab");
+    const expenseEl = document.querySelector("#expense");
+    const incomeEl = document.querySelector("#income");
+    const allEl = document.querySelector("#all");
+
+    click(expenseBtn);
+    expect(expenseEl.classList.contains("hide")).toBe(false);
+    expect(incomeEl.classList.contains("hide")).toBe(true);
+    expect(allEl.classList.contains("hide")).toBe(true);
+    expect(expenseBtn.classList.contains("focus")).toBe(true);
+    expect(incomeBtn.classList.contains("focus")).toBe(false);
+    expect(allBtn.classList.contains("focus")).toBe(false);
+
+    click(incomeBtn);
+    expect(expenseEl.classList.contains("hide")).toBe(true);
+    expect(incomeEl.classList.contains("hide")).toBe(false);
+    expect(allEl.classList.contains("hide")).toBe(true);
+    expect(expenseBtn.classList.contains("focus")).toBe(false);
+    expect(incomeBtn.classList.contains("focus")).toBe(true);
+    expect(allBtn.classList.contains("focus")).toBe(false);
+
+    click(allBtn);
+    expect(expenseEl.classList.contains("hide")).toBe(true);
+    expect(incomeEl.classList.contains("hide")).toBe(true);
+    expect(allEl.classList.contains("hide")).toBe(false);
+    expect(expenseBtn.classList.contains("focus")).toBe(false);
+    expect(incomeBtn.classList.contains("focus")).toBe(false);
+    expect(allBtn.classList.contains("focus")).toBe(true);
+  });
+});

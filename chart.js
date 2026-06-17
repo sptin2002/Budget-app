@@ -34,8 +34,14 @@ function drawCircle(color, ratio, anticlockwise) {
 function updateChart(income, outcome) {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-  let ratio = income / (outcome + income);
+  const total = income + outcome;
+  if (total === 0) {
+    drawCircle("#FFF", 1, false);
+    return;
+  }
 
-  drawCircle("#FFF", -ratio, true);
+  let ratio = income / total;
+
+  drawCircle("#4ade80", -ratio, true);
   drawCircle("#F0624D", 1 - ratio, false);
 }
